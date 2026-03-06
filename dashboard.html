@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incubator Dashboard - Egg Monitoring System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #888;
+            font-size: 1rem;
+        }
+
+        .connection-status {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            display: inline-flex;
+        }
+
+        .connection-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff4444;
+        }
+
+        .connection-indicator.connected {
+            background: #00ff88;
+            box-shadow: 0 0 10px #00ff88;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .realtime-clock {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 15px;
+            padding: 15px 25px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 217, 255, 0.3);
+        }
+
+        .clock-time {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .clock-date {
+            font-size: 1rem;
+            color: #888;
+        }
+
+        .clock-day {
+            font-size: 0.9rem;
+            color: #00d9ff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.active {
+            background: #00ff88;
+            box-shadow: 0 0 10px #00ff88;
+        }
+
+        .status-dot.warning {
+            background: #ffaa00;
+            box-shadow: 0 0 10px #ffaa00;
+        }
+
+        .status-dot.inactive {
+            background: #ff4444;
+            box-shadow: 0 0 10px #ff4444;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .monitor-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .monitor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.1);
+        }
+
+        .monitor-card h3 {
+            font-size: 1.1rem;
+            color: #888;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .monitor-card h3 .icon {
+            font-size: 1.5rem;
+        }
+
+        .sensor-value {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .sensor-value.temperature {
+            color: #ff6b6b;
+        }
+
+        .sensor-value.humidity {
+            color: #4ecdc4;
+        }
+
+        .sensor-value.turning {
+            color: #ffe66d;
+        }
+
+        .sensor-unit {
+            font-size: 1.5rem;
+            color: #666;
+        }
+
+        .sensor-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .sensor-status.optimal {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+        }
+
+        .sensor-status.warning {
+            background: rgba(255, 170, 0, 0.2);
+            color: #ffaa00;
+        }
+
+        .sensor-status.critical {
+            background: rgba(255, 68, 68, 0.2);
+            color: #ff4444;
+        }
+
+        .control-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .control-panel h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #00d9ff;
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .control-group {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .control-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .control-group input:focus {
+            outline: none;
+            border-color: #00d9ff;
+        }
+
+        .control-group .hint {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .btn-save {
+            grid-column: 1 / -1;
+            padding: 15px 30px;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            border: none;
+            border-radius: 10px;
+            color: #1a1a2e;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 217, 255, 0.3);
+        }
+
+        .logs-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logs-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #00d9ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logs-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .log-tab {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .log-tab.active {
+            background: rgba(0, 217, 255, 0.2);
+            border-color: #00d9ff;
+            color: #00d9ff;
+        }
+
+        .log-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .logs-table-container {
+            overflow-x: auto;
+        }
+
+        .logs-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .logs-table th {
+            text-align: left;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #00d9ff;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(0, 217, 255, 0.3);
+        }
+
+        .logs-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #ccc;
+        }
+
+        .logs-table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .logs-table .log-time {
+            color: #888;
+            font-family: 'Courier New', monospace;
+        }
+
+        .logs-table .log-temp {
+            color: #ff6b6b;
+        }
+
+        .logs-table .log-humidity {
+            color: #4ecdc4;
+        }
+
+        .logs-table .log-turning {
+            color: #ffe66d;
+        }
+
+        .empty-logs {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .log-count {
+            font-size: 0.85rem;
+            color: #666;
+            margin-left: auto;
+        }
+
+        .refresh-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .next-refresh {
+            color: #00d9ff;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            color: #888;
+        }
+
+        .loading::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid #00d9ff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .sensor-value {
+                font-size: 2.5rem;
+            }
+
+            .logs-table {
+                font-size: 0.8rem;
+            }
+
+            .logs-table th,
+            .logs-table td {
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐣 Incubator Dashboard</h1>
+            <p>Egg Incubation Monitoring & Control System</p>
+            <div class="connection-status">
+                <div class="connection-indicator" id="connectionIndicator"></div>
+                <span id="connectionText">Connecting to server...</span>
+            </div>
+            <div class="realtime-clock">
+                <div>
+                    <div class="clock-time" id="clockTime">--:--:--</div>
+                    <div class="clock-day" id="clockDay">Loading...</div>
+                </div>
+                <div class="clock-date" id="clockDate">Loading...</div>
+            </div>
+        </header>
+
+        <div class="status-bar">
+            <div class="status-indicator">
+                <div class="status-dot active"></div>
+                <span>System Online</span>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot active"></div>
+                <span>Sensors Active</span>
+            </div>
+            <div class="status-indicator">
+                <div class="status-dot" id="turningStatusDot"></div>
+                <span id="turningStatusText">Turning: Off</span>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="monitor-card">
+                <h3><span class="icon">🌡️</span> Temperature</h3>
+                <div class="sensor-value temperature">
+                    <span id="tempValue">--</span>
+                    <span class="sensor-unit">°C</span>
+                </div>
+                <span class="sensor-status" id="tempStatus">Loading...</span>
+            </div>
+
+            <div class="monitor-card">
+                <h3><span class="icon">💧</span> Humidity</h3>
+                <div class="sensor-value humidity">
+                    <span id="humidityValue">--</span>
+                    <span class="sensor-unit">%</span>
+                </div>
+                <span class="sensor-status" id="humidityStatus">Loading...</span>
+            </div>
+
+            <div class="monitor-card">
+                <h3><span class="icon">🔥</span> Heater</h3>
+                <div class="sensor-value" style="color: #ff6b6b;">
+                    <span id="heaterValue">--</span>
+                </div>
+                <span class="sensor-status" id="heaterStatus">Loading...</span>
+                <div style="margin-top: 10px; font-size: 0.75rem; color: #666;">
+                    ON ≤36.5°C | OFF ≥37.0°C
+                </div>
+            </div>
+
+            <div class="monitor-card">
+                <h3><span class="icon">🌀</span> Fan</h3>
+                <div class="sensor-value" style="color: #4ecdc4;">
+                    <span id="fanValue">--</span>
+                </div>
+                <span class="sensor-status" id="fanStatus">Loading...</span>
+                <div style="margin-top: 10px; font-size: 0.75rem; color: #666;">
+                    Toggles every 5 seconds
+                </div>
+            </div>
+
+            <div class="monitor-card">
+                <h3><span class="icon">🔄</span> Egg Turner</h3>
+                <div class="sensor-value turning">
+                    <span id="turnerValue">--</span>
+                </div>
+                <span class="sensor-status" id="turnerStatus">Loading...</span>
+                <div style="margin-top: 10px; font-size: 0.75rem; color: #666;">
+                    ON: 10s | OFF: <span id="turnerOffTime">4</span> min
+                </div>
+            </div>
+
+            <div class="monitor-card">
+                <h3><span class="icon">🥚</span> Turns Today</h3>
+                <div class="sensor-value turning">
+                    <span id="turningTimes">--/--</span>
+                    <span class="sensor-unit">/day</span>
+                </div>
+                <span class="sensor-status" id="turningCycleStatus">Loading...</span>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <h2>⚙️ Control Settings</h2>
+            <div class="control-grid">
+                <div class="control-group">
+                    <label>Egg Turner OFF Duration (minutes)</label>
+                    <input type="number" id="turnerOffDuration" min="1" max="60" value="4">
+                    <div class="hint">Time between turns (1-60 min). Arduino default: 4 min</div>
+                </div>
+                <div class="control-group">
+                    <label>Turns Per Day</label>
+                    <input type="number" id="turnsPerDay" min="1" max="24" value="4">
+                    <div class="hint">How many times to turn eggs everyday (1-24)</div>
+                </div>
+                <div class="control-group">
+                    <label>Turning Duration (Hours)</label>
+                    <input type="number" id="turningHours" min="1" max="24" value="12">
+                    <div class="hint">How many hours per day turning is active</div>
+                </div>
+                <div class="control-group">
+                    <label>Turn Interval (Hours)</label>
+                    <input type="number" id="turnInterval" min="1" max="12" step="0.5" value="3">
+                    <div class="hint">Time between each turn</div>
+                </div>
+                <button class="btn-save" onclick="saveSettings()">Save Settings</button>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <h2>🌡️ Temperature Thresholds (Arduino Match)</h2>
+            <div class="control-grid">
+                <div class="control-group">
+                    <label>Heater ON Temperature (°C)</label>
+                    <input type="number" id="heaterOnTemp" step="0.1" value="36.5" readonly>
+                    <div class="hint">Arduino: Heater turns ON at or below this temperature</div>
+                </div>
+                <div class="control-group">
+                    <label>Heater OFF Temperature (°C)</label>
+                    <input type="number" id="heaterOffTemp" step="0.1" value="37.0" readonly>
+                    <div class="hint">Arduino: Heater turns OFF at or above this temperature</div>
+                </div>
+                <div class="control-group">
+                    <label>Egg Turner ON Duration (seconds)</label>
+                    <input type="number" id="turnerOnDuration" value="10" readonly>
+                    <div class="hint">Arduino: Egg turner ON for 10 seconds</div>
+                </div>
+                <div class="control-group">
+                    <label>Fan Toggle Interval (seconds)</label>
+                    <input type="number" id="fanInterval" value="5" readonly>
+                    <div class="hint">Arduino: Fan toggles every 5 seconds</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="logs-section">
+            <h2>
+                📊 Data Logs
+                <span class="log-count" id="logCount">0 entries</span>
+            </h2>
+            
+            <div class="logs-tabs">
+                <button class="log-tab active" onclick="showLogTab('recent')">Recent 20 Logs</button>
+                <button class="log-tab" onclick="showLogTab('history')">Full History</button>
+            </div>
+
+            <div class="refresh-info">
+                <span>⏱️ Auto-refreshes every 15 seconds</span>
+                <span>Last update: <span class="next-refresh" id="lastUpdate">--:--:--</span></span>
+            </div>
+
+            <div class="logs-table-container">
+                <table class="logs-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Temperature (°C)</th>
+                            <th>Humidity (%)</th>
+                            <th>Heater</th>
+                            <th>Fan</th>
+                            <th>Turning Status</th>
+                            <th>Turns Today</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody">
+                        <tr>
+                            <td colspan="7" class="loading">Loading data from server...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ===================== ARDUINO-COMPATIBLE SETTINGS ===================== */
+        /* These match your Arduino code:
+         * - Heater: ON at ≤36.5°C, OFF at ≥37.0°C
+         * - Egg Turner: ON for 10 seconds, OFF for configurable minutes (default 4 min)
+         * - Fan: Toggles every 5 seconds
+         */
+
+        const ARDUINO_CONFIG = {
+            HEATER_ON_TEMP: 36.5,
+            HEATER_OFF_TEMP: 37.0,
+            TURNER_ON_DURATION: 10,      // seconds
+            TURNER_OFF_DURATION: 240,    // minutes (4 min default)
+            FAN_INTERVAL: 5               // seconds
+        };
+
+        // Application State
+        const state = {
+            temperature: null,
+            humidity: null,
+            turningEnabled: false,
+            turnsPerDay: 4,
+            turningHours: 12,
+            turnInterval: 4,      // minutes - matches Arduino default
+            turnsToday: 0,
+            // Arduino-specific state
+            heaterOn: true,       // Arduino starts with heater ON
+            heaterStatus: 'ON',
+            fanOn: false,
+            fanStatus: 'OFF',
+            eggTurnerOn: false,   // Egg turner state from Arduino
+            eggTurnerOffDuration: 240, // minutes
+            logs: [],
+            currentView: 'recent',
+            serverConnected: false
+        };
+
+        // Real-time Clock Functions
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const months = ['January', 'February', 'March', 'April', 'May', 'June', 
+                           'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            const dayName = days[now.getDay()];
+            const monthName = months[now.getMonth()];
+            const date = now.getDate();
+            const year = now.getFullYear();
+            
+            document.getElementById('clockTime').textContent = `${hours}:${minutes}:${seconds}`;
+            document.getElementById('clockDay').textContent = dayName;
+            document.getElementById('clockDate').textContent = `${monthName} ${date}, ${year}`;
+        }
+
+        function startClock() {
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+
+        // API Base URL - Change if server is on different machine
+        const API_BASE = window.location.origin;
+
+        // Initialize application
+        async function init() {
+            startClock(); // Start the real-time clock
+            await checkConnection();
+            if (state.serverConnected) {
+                await loadSettings();
+                await fetchData();
+                startAutoRefresh();
+            } else {
+                // Fallback to demo mode if server not available
+                console.log('Server not available, running in demo mode');
+                loadDemoData();
+            }
+        }
+
+        // Check server connection
+        async function checkConnection() {
+            try {
+                const response = await fetch(`${API_BASE}/api/latest`, { 
+                    method: 'GET',
+                    timeout: 5000 
+                });
+                state.serverConnected = response.ok;
+            } catch (error) {
+                state.serverConnected = false;
+            }
+            
+            const indicator = document.getElementById('connectionIndicator');
+            const text = document.getElementById('connectionText');
+            
+            if (state.serverConnected) {
+                indicator.classList.add('connected');
+                text.textContent = 'Connected to server';
+            } else {
+                text.textContent = 'Server offline - Demo mode';
+            }
+        }
+
+        // Load settings from server
+        async function loadSettings() {
+            try {
+                const response = await fetch(`${API_BASE}/api/settings`);
+                const settings = await response.json();
+                
+                state.turnsPerDay = settings.turnsPerDay || 4;
+                state.turningHours = settings.turningHours || 12;
+                state.turnInterval = settings.turnInterval || 4;
+                state.turnsToday = settings.turnsToday || 0;
+                
+                // Arduino-specific settings
+                state.heaterOnTemp = settings.heaterOnTemp || ARDUINO_CONFIG.HEATER_ON_TEMP;
+                state.heaterOffTemp = settings.heaterOffTemp || ARDUINO_CONFIG.HEATER_OFF_TEMP;
+                state.eggTurnerOffDuration = settings.eggTurnerOffDuration || ARDUINO_CONFIG.TURNER_OFF_DURATION;
+                
+                document.getElementById('turnsPerDay').value = state.turnsPerDay;
+                document.getElementById('turningHours').value = state.turningHours;
+                document.getElementById('turnInterval').value = state.turnInterval;
+                document.getElementById('turnerOffDuration').value = state.eggTurnerOffDuration;
+                document.getElementById('turnerOffTime').textContent = state.eggTurnerOffDuration;
+            } catch (error) {
+                console.error('Error loading settings:', error);
+            }
+        }
+
+        // Fetch data from server
+        async function fetchData() {
+            try {
+                // Fetch latest reading
+                const latestResponse = await fetch(`${API_BASE}/api/latest`);
+                const latest = await latestResponse.json();
+                
+                if (latest) {
+                    state.temperature = parseFloat(latest.temperature);
+                    state.humidity = parseFloat(latest.humidity);
+                    state.turningEnabled = latest.turningStatus === 'Active';
+                    state.turnsToday = latest.turnsToday || 0;
+                    
+                    // Arduino-specific status from ESP32
+                    state.heaterStatus = latest.heaterStatus || (state.temperature <= ARDUINO_CONFIG.HEATER_ON_TEMP ? 'ON' : 'OFF');
+                    state.heaterOn = state.heaterStatus === 'ON';
+                    
+                    // Fan status - Arduino toggles every 5 seconds
+                    state.fanStatus = latest.fanStatus || 'Toggling';
+                    state.fanOn = state.fanStatus === 'ON';
+                    
+                    // Egg turner status from Arduino
+                    state.eggTurnerOn = state.turningEnabled;
+                }
+
+                // Fetch settings to get egg turner off duration
+                await loadSettings();
+                
+                // Fetch logs
+                const logsResponse = await fetch(`${API_BASE}/api/logs`);
+                state.logs = await logsResponse.json();
+
+                updateDisplay();
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        }
+
+        // Save settings to server
+        async function saveSettings() {
+            const turnsPerDay = parseInt(document.getElementById('turnsPerDay').value);
+            const turningHours = parseInt(document.getElementById('turningHours').value);
+            const turnInterval = parseFloat(document.getElementById('turnInterval').value);
+            const turnerOffDuration = parseInt(document.getElementById('turnerOffDuration').value);
+
+            if (turnsPerDay < 1 || turnsPerDay > 24) {
+                alert('Turns per day must be between 1 and 24');
+                return;
+            }
+            if (turningHours < 1 || turningHours > 24) {
+                alert('Turning hours must be between 1 and 24');
+                return;
+            }
+            if (turnerOffDuration < 1 || turnerOffDuration > 60) {
+                alert('Egg turner OFF duration must be between 1 and 60 minutes');
+                return;
+            }
+
+            state.turnsPerDay = turnsPerDay;
+            state.turningHours = turningHours;
+            state.turnInterval = turnInterval;
+            state.eggTurnerOffDuration = turnerOffDuration;
+
+            try {
+                const response = await fetch(`${API_BASE}/api/settings`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        turnsPerDay: state.turnsPerDay,
+                        turningHours: state.turningHours,
+                        turnInterval: state.turnInterval,
+                        turnsToday: state.turnsToday,
+                        eggTurnerOffDuration: state.eggTurnerOffDuration,
+                        heaterOnTemp: ARDUINO_CONFIG.HEATER_ON_TEMP,
+                        heaterOffTemp: ARDUINO_CONFIG.HEATER_OFF_TEMP,
+                        eggTurnerOnDuration: ARDUINO_CONFIG.TURNER_ON_DURATION,
+                        fanInterval: ARDUINO_CONFIG.FAN_INTERVAL
+                    })
+                });
+                
+                const result = await response.json();
+                alert('Settings saved successfully!');
+                document.getElementById('turnerOffTime').textContent = state.eggTurnerOffDuration;
+                updateDisplay();
+            } catch (error) {
+                console.error('Error saving settings:', error);
+                alert('Error saving settings. Server may be offline.');
+            }
+        }
+
+        // Start auto-refresh
+        function startAutoRefresh() {
+            // Refresh every 15 seconds
+            setInterval(async () => {
+                await checkConnection();
+                if (state.serverConnected) {
+                    await fetchData();
+                }
+            }, 15000);
+        }
+
+        // Load demo data when server unavailable
+        function loadDemoData() {
+            // Generate demo data matching Arduino behavior
+            state.temperature = 36.8 + Math.random() * 0.6;  // Around 37°C
+            state.humidity = 52 + Math.random() * 8;
+            state.turningEnabled = true;
+            state.turnsToday = 3;
+            
+            // Arduino-style heater status
+            state.heaterStatus = state.temperature <= ARDUINO_CONFIG.HEATER_ON_TEMP ? 'ON' : 'OFF';
+            state.heaterOn = state.heaterStatus === 'ON';
+            
+            // Fan toggles every 5 seconds - show as toggling
+            state.fanStatus = 'Toggling';
+            state.fanOn = false;
+            
+            // Egg turner
+            state.eggTurnerOn = false;
+            state.eggTurnerOffDuration = ARDUINO_CONFIG.TURNER_OFF_DURATION;
+            
+            // Generate demo logs
+            const now = new Date();
+            state.logs = [];
+            for (let i = 0; i < 40; i++) {
+                const logTime = new Date(now.getTime() - (i * 15 * 60 * 1000));
+                const temp = 36.5 + Math.random() * 2;
+                state.logs.push({
+                    timestamp: logTime.toISOString(),
+                    temperature: temp.toFixed(1),
+                    humidity: (50 + Math.random() * 10).toFixed(1),
+                    turningStatus: Math.random() > 0.3 ? 'Active' : 'Inactive',
+                    turnsToday: Math.floor(Math.random() * 4),
+                    heaterStatus: temp <= ARDUINO_CONFIG.HEATER_ON_TEMP ? 'ON' : 'OFF',
+                    fanStatus: 'Toggling'
+                });
+            }
+
+            // Update settings display
+            document.getElementById('turnsPerDay').value = state.turnsPerDay;
+            document.getElementById('turningHours').value = state.turningHours;
+            document.getElementById('turnInterval').value = state.turnInterval;
+            document.getElementById('turnerOffDuration').value = state.eggTurnerOffDuration;
+            document.getElementById('turnerOffTime').textContent = state.eggTurnerOffDuration;
+
+            updateDisplay();
+
+            // Continue simulation in demo mode
+            setInterval(() => {
+                if (!state.serverConnected) {
+                    state.temperature = 36.5 + Math.random() * 1.5;
+                    state.humidity = 50 + Math.random() * 10;
+                    // Update heater based on Arduino logic
+                    state.heaterStatus = state.temperature <= ARDUINO_CONFIG.HEATER_ON_TEMP ? 'ON' : 'OFF';
+                    state.heaterOn = state.heaterStatus === 'ON';
+                    // Fan continues toggling
+                    state.fanStatus = 'Toggling';
+                    updateDisplay();
+                }
+            }, 5000);
+        }
+
+        // Update all display elements
+        function updateDisplay() {
+            // Update temperature
+            const tempEl = document.getElementById('tempValue');
+            const tempStatus = document.getElementById('tempStatus');
+            
+            if (state.temperature !== null) {
+                tempEl.textContent = state.temperature.toFixed(1);
+                // Use Arduino thresholds
+                if (state.temperature >= ARDUINO_CONFIG.HEATER_ON_TEMP && state.temperature <= ARDUINO_CONFIG.HEATER_OFF_TEMP + 1) {
+                    tempStatus.textContent = 'Optimal';
+                    tempStatus.className = 'sensor-status optimal';
+                } else if (state.temperature >= ARDUINO_CONFIG.HEATER_ON_TEMP - 1 && state.temperature <= ARDUINO_CONFIG.HEATER_OFF_TEMP + 2) {
+                    tempStatus.textContent = 'Warning';
+                    tempStatus.className = 'sensor-status warning';
+                } else {
+                    tempStatus.textContent = 'Critical';
+                    tempStatus.className = 'sensor-status critical';
+                }
+            } else {
+                tempEl.textContent = '--';
+                tempStatus.textContent = 'No data';
+                tempStatus.className = 'sensor-status';
+            }
+
+            // Update humidity
+            const humidityEl = document.getElementById('humidityValue');
+            const humidityStatus = document.getElementById('humidityStatus');
+            
+            if (state.humidity !== null) {
+                humidityEl.textContent = state.humidity.toFixed(1);
+                if (state.humidity >= 50 && state.humidity <= 60) {
+                    humidityStatus.textContent = 'Optimal';
+                    humidityStatus.className = 'sensor-status optimal';
+                } else if (state.humidity >= 45 && state.humidity <= 65) {
+                    humidityStatus.textContent = 'Warning';
+                    humidityStatus.className = 'sensor-status warning';
+                } else {
+                    humidityStatus.textContent = 'Critical';
+                    humidityStatus.className = 'sensor-status critical';
+                }
+            } else {
+                humidityEl.textContent = '--';
+                humidityStatus.textContent = 'No data';
+                humidityStatus.className = 'sensor-status';
+            }
+
+            // Update Heater Status (Arduino: ON at ≤36.5°C, OFF at ≥37.0°C)
+            const heaterEl = document.getElementById('heaterValue');
+            const heaterStatusEl = document.getElementById('heaterStatus');
+            
+            // Infer heater status from temperature if not provided by ESP32
+            let heaterStatus = state.heaterStatus;
+            if (!heaterStatus || heaterStatus === 'Toggling') {
+                if (state.temperature !== null) {
+                    heaterStatus = state.temperature <= ARDUINO_CONFIG.HEATER_ON_TEMP ? 'ON' : 'OFF';
+                } else {
+                    heaterStatus = '--';
+                }
+            }
+            
+            heaterEl.textContent = heaterStatus;
+            if (heaterStatus === 'ON') {
+                heaterStatusEl.textContent = `Active (Temp ≤${ARDUINO_CONFIG.HEATER_ON_TEMP}°C)`;
+                heaterStatusEl.className = 'sensor-status optimal';
+            } else if (heaterStatus === 'OFF') {
+                heaterStatusEl.textContent = `Inactive (Temp ≥${ARDUINO_CONFIG.HEATER_OFF_TEMP}°C)`;
+                heaterStatusEl.className = 'sensor-status';
+            } else {
+                heaterStatusEl.textContent = 'No data';
+                heaterStatusEl.className = 'sensor-status';
+            }
+
+            // Update Fan Status (Arduino: toggles every 5 seconds)
+            const fanEl = document.getElementById('fanValue');
+            const fanStatusEl = document.getElementById('fanStatus');
+            
+            fanEl.textContent = state.fanStatus;
+            if (state.fanStatus === 'ON') {
+                fanStatusEl.textContent = 'Running';
+                fanStatusEl.className = 'sensor-status optimal';
+            } else if (state.fanStatus === 'OFF') {
+                fanStatusEl.textContent = 'Stopped';
+                fanStatusEl.className = 'sensor-status';
+            } else {
+                fanStatusEl.textContent = 'Toggling (5s)';
+                fanStatusEl.className = 'sensor-status warning';
+            }
+
+            // Update Egg Turner Status
+            const turnerEl = document.getElementById('turnerValue');
+            const turnerStatusEl = document.getElementById('turnerStatus');
+            
+            if (state.eggTurnerOn !== undefined) {
+                turnerEl.textContent = state.eggTurnerOn ? 'ON' : 'OFF';
+                if (state.eggTurnerOn) {
+                    turnerStatusEl.textContent = `Turning (${ARDUINO_CONFIG.TURNER_ON_DURATION}s)`;
+                    turnerStatusEl.className = 'sensor-status optimal';
+                } else {
+                    turnerStatusEl.textContent = `Waiting (${state.eggTurnerOffDuration || ARDUINO_CONFIG.TURNER_OFF_DURATION}min)`;
+                    turnerStatusEl.className = 'sensor-status';
+                }
+            } else {
+                turnerEl.textContent = '--';
+                turnerStatusEl.textContent = 'No data';
+                turnerStatusEl.className = 'sensor-status';
+            }
+
+            // Update turns today
+            document.getElementById('turningTimes').textContent = 
+                `${state.turnsToday}/${state.turnsPerDay}`;
+            
+            const turningDot = document.getElementById('turningStatusDot');
+            const turningText = document.getElementById('turningStatusText');
+            const turningCycleStatus = document.getElementById('turningCycleStatus');
+            
+            if (state.turningEnabled) {
+                turningDot.className = 'status-dot active';
+                turningText.textContent = 'Turning: Active';
+                turningCycleStatus.textContent = `Cycle: ${state.turnInterval}h interval`;
+                turningCycleStatus.className = 'sensor-status optimal';
+            } else {
+                turningDot.className = 'status-dot inactive';
+                turningText.textContent = 'Turning: Inactive';
+                turningCycleStatus.textContent = 'Cycle: Inactive';
+                turningCycleStatus.className = 'sensor-status';
+            }
+
+            // Update last refresh time
+            const now = new Date();
+            document.getElementById('lastUpdate').textContent = 
+                now.toLocaleTimeString('en-US', { hour12: false });
+
+            // Update logs
+            updateLogsDisplay();
+        }
+
+        // Switch between log tabs
+        function showLogTab(tab) {
+            state.currentView = tab;
+            
+            // Update tab buttons
+            document.querySelectorAll('.log-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            updateLogsDisplay();
+        }
+
+        // Update logs table
+        function updateLogsDisplay() {
+            const tbody = document.getElementById('logsTableBody');
+            const logCount = document.getElementById('logCount');
+            
+            let displayLogs;
+            if (state.currentView === 'recent') {
+                displayLogs = state.logs.slice(0, 20);
+            } else {
+                displayLogs = state.logs;
+            }
+            
+            logCount.textContent = `${state.logs.length} total entries`;
+
+            if (displayLogs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-logs">No logs available</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = displayLogs.map(log => {
+                const time = new Date(log.timestamp);
+                const timeStr = time.toLocaleString('en-US', {
+                    month: 'short',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                // Get heater status from log or infer from temperature
+                const heaterStatus = log.heaterStatus || (parseFloat(log.temperature) <= ARDUINO_CONFIG.HEATER_ON_TEMP ? 'ON' : 'OFF');
+                const fanStatus = log.fanStatus || 'Toggling';
+                
+                return `
+                    <tr>
+                        <td class="log-time">${timeStr}</td>
+                        <td class="log-temp">${log.temperature}°C</td>
+                        <td class="log-humidity">${log.humidity}%</td>
+                        <td>${heaterStatus}</td>
+                        <td>${fanStatus}</td>
+                        <td class="log-turning">${log.turningStatus}</td>
+                        <td>${log.turnsToday || 0}/${state.turnsPerDay}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

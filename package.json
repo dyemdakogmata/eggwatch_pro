@@ -1,0 +1,28 @@
+{
+  "name": "incubator-dashboard",
+  "version": "1.0.0",
+  "description": "Incubator monitoring dashboard with ESP32 backend - Vercel deployment ready",
+  "main": "api/sensor-data.js",
+  "type": "module",
+  "scripts": {
+    "start": "vercel dev",
+    "dev": "vercel dev",
+    "build": "echo 'No build step required'",
+    "deploy": "vercel deploy --prod"
+  },
+  "dependencies": {
+    "@vercel/node": "^3.0.0"
+  },
+  "devDependencies": {
+    "vercel": "^33.0.0"
+  },
+  "keywords": [
+    "incubator",
+    "esp32",
+    "monitoring",
+    "iot",
+    "vercel"
+  ],
+  "author": "",
+  "license": "MIT"
+}
